@@ -1,56 +1,66 @@
-# Canada Economy Dashboard
+# 🇨🇦 Canada Economic Dashboard
 
-A Streamlit dashboard for Canada's latest published GDP, inflation, employment, and USD/CAD exchange-rate data. It retrieves data directly from Statistics Canada and the Bank of Canada.
+A Streamlit dashboard showing the latest official releases for Canada's economy:
 
-## Files
+| Indicator | Source | Frequency |
+|---|---|---|
+| Real GDP (quarterly, annualized growth + y/y; monthly GDP m/m) | Statistics Canada | Quarterly / Monthly |
+| CPI inflation (all-items, y/y) | Statistics Canada | Monthly |
+| Unemployment rate & employment change (Labour Force Survey) | Statistics Canada | Monthly |
+| USD/CAD exchange rate | Bank of Canada | Daily (business days) |
 
-- `app.py` — Streamlit application.
-- `requirements.txt` — Python dependencies.
-- `README.md` — this setup guide.
+## Data sources (primary only)
 
-## Indicators and official sources
+- **Statistics Canada Web Data Service (WDS)** – https://www150.statcan.gc.ca/n1/en/type/data
+  - Table 36-10-0104-01 – GDP, expenditure-based, quarterly (vector `v62305752`)
+  - Table 36-10-0434-01 – GDP at basic prices, monthly (vector `v65201210`)
+  - Table 18-10-0004-01 – Consumer Price Index (vector `v41690973`)
+  - Table 14-10-0287-01 – Labour Force Survey (vectors `v2062815`, `v2062811`)
+- **Bank of Canada Valet API** – https://www.bankofcanada.ca/valet/docs (series `FXUSDCAD`)
 
-| Indicator | Source | Series / table | Frequency |
-|---|---|---|---|
-| GDP | Statistics Canada | [36-10-0434-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610043401) | Monthly |
-| CPI / inflation | Statistics Canada | [18-10-0004-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401) | Monthly |
-| Employment | Statistics Canada | [14-10-0287-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701) | Monthly |
-| USD/CAD | Bank of Canada | [Valet series FXUSDCAD](https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=400) | Daily |
+No API keys are required.
 
-All economic observations are fetched from primary-source public APIs and downloads. No social-media or secondary-news data feeds are used.
+### About "real time"
+
+Statistics Canada publishes GDP, CPI and labour data on a fixed schedule (monthly or quarterly), so the dashboard shows the **most recent official release** and refreshes automatically when a new one appears (cache: 1 hour). The Bank of Canada USD/CAD rate is a daily rate published once per business day (cache: 15 minutes). It is not an intraday market feed.
+
+### Verifying series
+
+The sidebar has a **"Series used"** panel that pulls the official series title from StatCan for each vector ID, so you can confirm each one matches what you expect. To change a series, edit the `VECTORS` dictionary at the top of `app.py`. You can find vector IDs on any StatCan data table page under "Add/Remove data → Vector".
 
 ## Run locally
 
-Python 3.10 or newer is recommended.
-
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-cd YOUR-REPOSITORY
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
 python -m venv .venv
-
-# macOS / Linux
-source .venv/bin/activate
-
-# Windows PowerShell
-# .venv\Scripts\Activate.ps1
-
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Streamlit will print a local URL, usually `http://localhost:8501`.
+The app opens at http://localhost:8501.
 
-## Publish through GitHub and Streamlit Community Cloud
+## Deploy
 
-1. Create a new repository on GitHub.
-2. Add `app.py`, `requirements.txt`, and `README.md` to the repository root.
-3. Commit and push the files.
-4. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) using GitHub.
-5. Select **Create app**, choose the repository and branch, and set the main file path to `app.py`.
-6. Deploy. Streamlit installs the packages listed in `requirements.txt`.
+1. Create a new GitHub repository and add `app.py`, `requirements.txt` and `README.md` to the root.
+2. Commit and push to GitHub.
+3. Go to https://share.streamlit.io and sign in with GitHub.
+4. Click **Create app**, choose your repository and branch, and set the main file path to `app.py`.
+5. Click **Deploy**. Streamlit Community Cloud installs `requirements.txt` and publishes the app at a public URL.
 
-The app does not require API keys or secrets.
+## Project structure
 
-## Refresh and data timing
+```
+.
+├── app.py             # Streamlit app
+├── requirements.txt   # Python dependencies
+└── README.md
+```
 
-- Statistics Canada tables are downloaded as zipped CSV files. The app selects the newest available reference period in each table
+## Notes
+
+- Inflation y/y is calculated from the CPI index level (12-month change); growth rates for GDP are calculated from seasonally adjusted chained (2017) dollar levels.
+- Quarterly GDP growth is shown as an annualized quarter-over-quarter rate, the headline convention used by Statistics Canada.
+- The dashed line on the inflation chart is the Bank of Canada's 2% inflation target.
+- Data are provided by Statistics Canada and the Bank of Canada under their respective open data licences; check their terms for redistribution.
