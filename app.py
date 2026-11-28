@@ -1,7 +1,3 @@
-Canada Economy Dashboard
-Data sources: Statistics Canada and Bank of Canada.
-Run locally: streamlit run app.py
-"""
 
 from __future__ import annotations
 
@@ -57,12 +53,12 @@ HEADERS = {
 
 
 def normalized(value: object) -> str:
-    """Normalize dimension labels for robust matching."""
+    # Normalize dimension labels for robust matching.
     return " ".join(str(value).strip().lower().replace("_", " ").split())
 
 
 def find_column(df: pd.DataFrame, candidates: Iterable[str]) -> str | None:
-    """Find a column by normalized exact name, then by substring."""
+    # Find a column by normalized exact name, then by substring.
     lookup = {normalized(c): c for c in df.columns}
     for candidate in candidates:
         if normalized(candidate) in lookup:
@@ -77,7 +73,7 @@ def find_column(df: pd.DataFrame, candidates: Iterable[str]) -> str | None:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_statcan_table(url: str) -> pd.DataFrame:
-"""Download and parse the Statistics Canada zipped full-table CSV."""
+    # Download and parse the Statistics Canada zipped full-table CSV.
     response = requests.get(url, headers=HEADERS, timeout=90)
     response.raise_for_status()
 
@@ -107,7 +103,7 @@ def filter_dimension(
     *,
     required: bool = True,
 ) -> pd.DataFrame:
-    """Filter a table dimension using case-insensitive exact/partial matches."""
+    # Filter a table dimension using case-insensitive exact/partial matches.
     col = find_column(df, candidates)
     if col is None:
         if required:
@@ -133,7 +129,7 @@ def filter_dimension(
 
 
 def latest_series(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a single time series, sorted by reference date."""
+    # Return a single time series, sorted by reference date.
     return (
         df.groupby("REF_DATE", as_index=False)["VALUE"]
         .mean()
