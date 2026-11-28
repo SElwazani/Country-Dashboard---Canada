@@ -77,7 +77,7 @@ def find_column(df: pd.DataFrame, candidates: Iterable[str]) -> str | None:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_statcan_table(url: str) -> pd.DataFrame:
-    """Download and parse Statistics Canada's zipped full-table CSV."""
+"""Download and parse the Statistics Canada zipped full-table CSV."""
     response = requests.get(url, headers=HEADERS, timeout=90)
     response.raise_for_status()
 
